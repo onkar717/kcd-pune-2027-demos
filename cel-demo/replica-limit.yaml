@@ -1,0 +1,33 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: replica-limit
+spec:
+  paramKind:
+    apiVersion: v1
+    kind: ConfigMap
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["apps"]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["deployments"]
+  variables:
+  - name: max
+    expression: "int(params.data.max)"
+  validations:
+  - expression: "object.spec.replicas <= variables.max"
+    messageExpression: >-
+      'You asked for ' + string(object.spec.replicas) +
+      ' replicas, the limit here is ' + string(variables.max)
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: replica-limit
+spec:
+  policyName: replica-limit
+  validationActions: [Deny]
+  paramRef:
+    name: replica-limit
+    parameterNotFoundAction: Deny

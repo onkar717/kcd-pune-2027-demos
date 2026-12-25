@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop-logs128
+spec:
+  resources:
+    requests: {cpu: 600m, memory: 512Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  containers:
+  - {name: app, image: nginx}
+  - {name: proxy, image: busybox, command: ["sleep", "infinity"]}
+  - {name: logs, image: busybox, command: ["sleep", "infinity"], resources: {limits: {memory: 128Mi}}}
